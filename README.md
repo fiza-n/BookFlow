@@ -8,18 +8,6 @@ The problem
 
 Service businesses that take bookings by phone can end up with missed or incorrect bookings. Two people can be sent to the same slot, a booking can be written down but never passed on, and an outside system can fail halfway through. BookFlow is a backend that makes these failures impossible by design: the database refuses overlapping bookings, repeated requests are safe, and background work survives crashes.
 
-What it does
-Feature	Planned for	Status
-PostgreSQL running in Docker Compose	Setup	Done
-Tables and migrations for businesses, users, technicians, customers, jobs, bookings	Week 1	In progress
-CRUD endpoints, seed data, CI	Week 1	Planned
-Overlapping bookings blocked by a PostgreSQL range constraint	Week 2	Planned
-Idempotency keys (same request twice creates one booking)	Week 2	Planned
-User roles and tenant isolation with row-level security	Week 2	Planned
-Postgres job queue using FOR UPDATE SKIP LOCKED	Week 3	Planned
-Retries with backoff, failed-job queue, duplicate-safe delivery	Week 3	Planned
-Structured logs with request IDs	Week 3	Planned
-Latency, error rate and queue age metrics, load test, one-page dashboard	Week 4	Planned
 Architecture
 <img width="1152" height="864" alt="Gemini_Generated_Image" src="https://github.com/user-attachments/assets/ab2159c4-19ea-411d-8bdf-4c0bd6fec012" />
 
@@ -105,30 +93,6 @@ It should print 1.
 
 Running the API, migrations and tests will be added to this section as they are built. The Week 1 goal is a single command that starts the whole app.
 
-Project structure
-bookflow/
-├── core/
-│   ├── config.py        # settings read from .env
-│   └── db.py            # engine, session, Base
-├── models/              # SQLAlchemy models
-│   ├── business.py
-│   ├── user.py
-│   └── technician.py
-├── docker-compose.yml   # PostgreSQL (app and worker are added later)
-├── .env.example
-└── requirements.txt
-
-Planned additions: migrations/ (Alembic), API routes, schemas, worker/, tests/, a fake field-service API, a dashboard and a load test.
-
-
-[ ] The test with 50 simultaneous requests passes 20 times in a row.
-[ ] The worker-crash and duplicate-delivery tests pass in CI.
-[ ] Tenant-isolation tests use a database role that can't bypass row-level security.
-[ ] Someone else can run BookFlow using only this README.
-[ ] The booking flow can be drawn and its failure points explained without notes.
-Results
-
-Not measured yet. This section will be filled in after the load test and the concurrency tests, using only measured numbers.
 
 Test	Result
 50 simultaneous requests for one slot	Not run yet
