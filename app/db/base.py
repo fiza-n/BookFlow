@@ -3,8 +3,11 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from core.config import settings
 
+SQLALCHEMY_DATABASE_URL="sqlite:///./bookings.db"
+
 engine = create_engine(
-    settings.database_url
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False}
 )
 
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
