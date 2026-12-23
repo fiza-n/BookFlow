@@ -5,7 +5,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from db.base import Base
 
-class Users(Base):
+class Bookings(Base):
+    __tablename__ = "bookings"
+
     id:Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     business_id:Mapped[int] = mapped_column(ForeignKey="business_id", index=True,nullable=False)
     technician_id:Mapped[int] = mapped_column(ForeignKey="technician_id", index=True,nullable=False)
