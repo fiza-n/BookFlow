@@ -11,5 +11,6 @@ class Job(Base):
     id:Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     business_id:Mapped[int] = mapped_column(ForeignKey="business_id", index=True,nullable=False)
     customer_id:Mapped[int] = mapped_column(ForeignKey="customer_id", index=True, nullable=False)
-    description:Mapped[str] = mapped_column(String(500), nullable=False)
+    title: Mapped[str] = mapped_column(String(50), nullable=False)
+    description:Mapped[str] = mapped_column(String(500))
     

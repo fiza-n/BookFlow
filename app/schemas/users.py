@@ -1,5 +1,6 @@
-from pydantic import ConfigDict,AwareDatetime, BaseModel, Field, EmailStr
+from pydantic import ConfigDict, BaseModel, Field, EmailStr
 from datetime import datetime
+from typing import Literal
 
 UserRole = Literal["dispatcher", "technician", "admin"]
 
