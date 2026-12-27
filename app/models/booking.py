@@ -1,16 +1,26 @@
 from datetime import datetime, UTC
 
 from sqlalchemy import DateTime, ForeignKey, String, func, Integer
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
+from app.db.base import Base
 
-from db.base import Base
+if TYPE_CHECKING:
+  
+    from job import Job
+    from technician import Technicians
+    from business import Business
 
 class Bookings(Base):
     __tablename__ = "bookings"
 
     id:Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    business_id:Mapped[int] = mapped_column(ForeignKey="business_id", index=True,nullable=False)
-    technician_id:Mapped[int] = mapped_column(ForeignKey="technician_id", index=True,nullable=False)
-    job_id:Mapped[int] = mapped_column(ForeignKey="job_id", index=True,nullable=False)
+    business_id:Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True, nullable=False)
+    technician_id:Mapped[int] = mapped_column(ForeignKey("technicians.id"), index=True, nullable=False)
+    job_id:Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True, nullable=False)
     start_time:Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     end_time:Mapped[datetime] =  mapped_column(DateTime(timezone=True), nullable=False)
+
+    business: Mapped["Business"] = relationship("Business", back_populates="bookings")
+    technician: Mapped["Technicians"] = relationship("Technicians", back_populates="bookings")
+    job: Mapped["Job"] = relationship("Job", back_populates="bookings")

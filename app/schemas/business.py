@@ -7,7 +7,7 @@ class BusinessBase(BaseModel):
 class BusinessCreate(BusinessBase):
     pass
 
-class BusinessResponse(BuniessBase):
+class BusinessResponse(BusinessBase):
     id: int
     create_at: datetime
     model_config = ConfigDict(from_attributes=True)

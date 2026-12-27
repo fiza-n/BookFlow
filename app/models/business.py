@@ -1,12 +1,35 @@
 from datetime import datetime, UTC
 from sqlalchemy import DateTime, Integer, String , func
-from sqlalchemy.orm import Mapped,mapped_column
-from db.base import Base
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
+from app.db.base import Base
 
+if TYPE_CHECKING:
+    from user import Users
+    from customer import Customers
+    from job import Job
+    from technician import Technicians
+    from booking import Bookings
 
 class Business(Base):
     __tablename__ = "businesses"
 
     id:Mapped[int]=mapped_column(Integer, primary_key=True)
-    name:Mapped[str]=mapped_column(String(50), nullable=False)
-    created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True, server_default=func.now()))
+    name:Mapped[str]=mapped_column(String(50))
+    created_at:Mapped[datetime]=mapped_column(DateTime())
+
+    users: Mapped[list["Users"]] = relationship(
+        "Users", back_populates="business", cascade="all, delete-orphan"
+    )
+    customers: Mapped[list["Customers"]] = relationship(
+        "Customers", back_populates="business", cascade="all, delete-orphan"
+    )
+    jobs: Mapped[list["Job"]] = relationship(
+        "Job", back_populates="business", cascade="all, delete-orphan"
+    )
+    technicians: Mapped[list["Technicians"]] = relationship(
+        "Technicians", back_populates="business", cascade="all, delete-orphan"
+    )
+    bookings: Mapped[list["Bookings"]] = relationship(
+        "Bookings", back_populates="business", cascade="all, delete-orphan"
+    )

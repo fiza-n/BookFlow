@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-from core.config import settings
+
 
 SQLALCHEMY_DATABASE_URL="sqlite:///./bookings.db"
 

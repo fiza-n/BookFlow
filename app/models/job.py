@@ -1,16 +1,29 @@
 
+from sqlalchemy import ForeignKey, String, Integer
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from sqlalchemy import  ForeignKey,String,Integer
-from sqlalchemy.orm import Mapped, mapped_column
+from app.db.base import Base
+from typing import TYPE_CHECKING
 
-from db.base import Base
+
+if TYPE_CHECKING:
+
+    from customer import Customers
+    from business import Business
+    from booking import Bookings
 
 class Job(Base):
     __tablename__ = "jobs"
 
     id:Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    business_id:Mapped[int] = mapped_column(ForeignKey="business_id", index=True,nullable=False)
-    customer_id:Mapped[int] = mapped_column(ForeignKey="customer_id", index=True, nullable=False)
+    business_id:Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True, nullable=False)
+    customer_id:Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True, nullable=False)
     title: Mapped[str] = mapped_column(String(50), nullable=False)
-    description:Mapped[str] = mapped_column(String(500))
+    description:Mapped[str | None] = mapped_column(String(500))
+
+    business: Mapped["Business"] = relationship("Business", back_populates="jobs")
+    customer: Mapped["Customers"] = relationship("Customers", back_populates="jobs")
+    bookings: Mapped[list["Bookings"]] = relationship(
+        "Bookings", back_populates="job", cascade="all, delete-orphan"
+    )
     
