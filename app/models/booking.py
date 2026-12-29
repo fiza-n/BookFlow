@@ -6,10 +6,9 @@ from typing import TYPE_CHECKING
 from app.db.base import Base
 
 if TYPE_CHECKING:
-  
-    from job import Job
-    from technician import Technicians
-    from business import Business
+    from app.models.job import Job
+    from app.models.technician import Technicians
+    from app.models.business import Business
 
 class Bookings(Base):
     __tablename__ = "bookings"
@@ -18,6 +17,7 @@ class Bookings(Base):
     business_id:Mapped[int] = mapped_column(ForeignKey("businesses.id"), index=True, nullable=False)
     technician_id:Mapped[int] = mapped_column(ForeignKey("technicians.id"), index=True, nullable=False)
     job_id:Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True, nullable=False)
+    status:Mapped[str] = mapped_column(String(50))
     start_time:Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     end_time:Mapped[datetime] =  mapped_column(DateTime(timezone=True), nullable=False)
 

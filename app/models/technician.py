@@ -7,9 +7,9 @@ from app.db.base import Base
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from user import Users
-    from business import Business
-    from booking import Bookings
+    from app.models.user import Users
+    from app.models.business import Business
+    from app.models.booking import Bookings
 
 class Technicians(Base):
     __tablename__ = "technicians"

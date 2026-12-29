@@ -1,7 +1,10 @@
 from pydantic import ConfigDict,AwareDatetime, BaseModel, Field
 from datetime import datetime
+from typing import Literal
 
+BookingStatus = Literal["held", "confirmed", "cancelled"]
 class BookingBase(BaseModel):
+    status: BookingStatus = "held"
     start_time: datetime
     end_time: datetime
 

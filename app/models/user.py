@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:
-    from business import Business
-    from technician import Technicians
+    from app.models.business import Business
+    from app.models.technician import Technicians
    
 
 class Users(Base):

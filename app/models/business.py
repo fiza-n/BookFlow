@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING
 from app.db.base import Base
 
 if TYPE_CHECKING:
-    from user import Users
-    from customer import Customers
-    from job import Job
-    from technician import Technicians
-    from booking import Bookings
-
+    from app.models.user import Users
+    from app.models.customer import Customers
+    from app.models.job import Job
+    from app.models.technician import Technicians
+    from app.models.booking import Bookings
+    
 class Business(Base):
     __tablename__ = "businesses"
 

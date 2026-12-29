@@ -8,9 +8,9 @@ from app.db.base import Base
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from business import Business
-    from job import Job
-   
+    from app.models.business import Business
+    from app.models.job import Job
+    
 class Customers(Base):
     __tablename__ = "customers"
 
