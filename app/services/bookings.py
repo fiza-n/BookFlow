@@ -1,12 +1,11 @@
 from datetime import datetime
-from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from app.schemas.bookings import BookingCreate, BookingResponse
+from app.schemas.bookings import BookingCreate, BookingResponse, BookingStatus
 
 from app.db.base import get_db
 from app.models.booking import Bookings
@@ -63,6 +62,27 @@ def check_references(db: Session, business_id: int, technician_id: int, job_id: 
     job = db.get(Job, job_id)
     if job is None or job.business_id != business_id:
         raise HTTPException(status_code=422, detail="Job not found in this business")
+  
+    
+
+
+def find_booking_by_idempotency_key(
+    db: Session, business_id: int, idempotency_key: str
+) -> Bookings | None:
+    stmt = select(Bookings).where(
+        Bookings.business_id == business_id,
+        Bookings.idempotency_key == idempotency_key,
+    )
+    return db.scalar(stmt)
+
+
+def matches_booking_request(booking: Bookings, data: BookingCreate) -> bool:
+    return (
+        booking.technician_id == data.technician_id
+        and booking.job_id == data.job_id
+        and booking.start_time == data.start_time
+        and booking.end_time == data.end_time
+    )
 
 
 def commit_or_409(db: Session) -> None:
@@ -90,12 +110,50 @@ def change_status(db: Session, booking_id: int, allowed_from: set[str], new_stat
 
 # ---------- Endpoints ----------
 @router.post("", response_model=BookingResponse, status_code=201)
-def create_booking(data: BookingCreate, db: Session = Depends(get_db)):
+def create_booking(
+    data: BookingCreate,
+    idempotency_key: str = Header(..., alias="Idempotency-Key", min_length=1, max_length=255),
+    db: Session = Depends(get_db),
+):
     """Creates a booking in the 'held' state."""
+    if not idempotency_key.strip():
+        raise HTTPException(status_code=422, detail="Idempotency-Key must not be blank")
+
+    existing = find_booking_by_idempotency_key(db, data.business_id, idempotency_key)
+    if existing is not None:
+        if matches_booking_request(existing, data):
+            return existing
+        raise HTTPException(
+            status_code=409,
+            detail="Idempotency-Key was already used for a different booking request",
+        )
+
     check_references(db, data.business_id, data.technician_id, data.job_id)
-    booking = Bookings(**data.model_dump(), status="held")
+    booking = Bookings(
+        **data.model_dump(),
+        status="held",
+        idempotency_key=idempotency_key,
+    )
     db.add(booking)
-    commit_or_409(db)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if getattr(exc.orig, "pgcode", None) == "23505":
+            winner = find_booking_by_idempotency_key(db, data.business_id, idempotency_key)
+            if winner is not None:
+                if matches_booking_request(winner, data):
+                    return winner
+                raise HTTPException(
+                    status_code=409,
+                    detail="Idempotency-Key was already used for a different booking request",
+                )
+        if getattr(exc.orig, "pgcode", None) in CONFLICT_PGCODES:
+            raise HTTPException(
+                status_code=409,
+                detail="Booking conflicts with an existing booking",
+            )
+        raise
     db.refresh(booking)
     return booking
 

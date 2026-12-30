@@ -3,8 +3,8 @@ from alembic import context
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
-# from app.core.config import settings  
-from app.db.base import Base , SQLALCHEMY_DATABASE_URL          
+from app.core.config import settings  
+from app.db.base import Base      
 import app.models.business
 import app.models.booking
 import app.models.technician
@@ -13,9 +13,9 @@ import app.models.user
 import app.models.job                
 
 
-target_metadata = Base.metadata
 config = context.config
-config.set_main_option("sqlalchemy.url", SQLALCHEMY_DATABASE_URL)
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
+target_metadata = Base.metadata
 
 from alembic import context
 

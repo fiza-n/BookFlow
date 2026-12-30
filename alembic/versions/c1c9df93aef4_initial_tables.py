@@ -1,8 +1,8 @@
-"""Initial tables
+"""initial tables
 
-Revision ID: a721442a8bbe
+Revision ID: c1c9df93aef4
 Revises: 
-Create Date: 2026-12-27 16:18:02.916767
+Create Date: 2026-12-30 14:57:12.829073
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'a721442a8bbe'
+revision: str = 'c1c9df93aef4'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -85,12 +85,15 @@ def upgrade() -> None:
     sa.Column('business_id', sa.Integer(), nullable=False),
     sa.Column('technician_id', sa.Integer(), nullable=False),
     sa.Column('job_id', sa.Integer(), nullable=False),
+    sa.Column('status', sa.String(length=50), nullable=False),
     sa.Column('start_time', sa.DateTime(timezone=True), nullable=False),
     sa.Column('end_time', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('idempotency_key', sa.String(length=255), nullable=True),
     sa.ForeignKeyConstraint(['business_id'], ['businesses.id'], ),
     sa.ForeignKeyConstraint(['job_id'], ['jobs.id'], ),
     sa.ForeignKeyConstraint(['technician_id'], ['technicians.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('business_id', 'idempotency_key', name='uq_bookings_business_idempotency')
     )
     op.create_index(op.f('ix_bookings_business_id'), 'bookings', ['business_id'], unique=False)
     op.create_index(op.f('ix_bookings_id'), 'bookings', ['id'], unique=False)
